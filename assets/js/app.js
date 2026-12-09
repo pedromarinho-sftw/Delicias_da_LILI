@@ -393,8 +393,8 @@
   const encSeeds = [
     { id: "montador", titulo: "Monte seu bolo" },
     { id: "brigadeiros", titulo: "Brigadeiros & trufas" },
-    { id: "lembrancinhas", titulo: "Lembrancinhas" },
-    { id: "sobremesas", titulo: "Sobremesas" },
+    ...(LEMBRANCINHAS.some((i) => i.imagem) ? [{ id: "lembrancinhas", titulo: "Lembrancinhas" }] : []),
+    ...(SOBREMESAS.some((i) => i.imagem) ? [{ id: "sobremesas", titulo: "Sobremesas" }] : []),
     { id: "presentear", titulo: "Para presentear" },
     { id: "kits", titulo: "Kits de presente" },
   ];
@@ -450,11 +450,13 @@
       )
     );
 
-    const lembrancas = LEMBRANCINHAS.map((i) => productCard(i, "Encomendas · Lembrancinhas")).join("");
-    LEMBRANCINHAS.forEach((i) => register(i, "Encomendas · Lembrancinhas", "encomendas"));
+    const lembrancasComFoto = LEMBRANCINHAS.filter((i) => i.imagem);
+    const lembrancas = lembrancasComFoto.map((i) => productCard(i, "Encomendas · Lembrancinhas")).join("");
+    lembrancasComFoto.forEach((i) => register(i, "Encomendas · Lembrancinhas", "encomendas"));
 
-    const sobremesas = SOBREMESAS.map((i) => productCard(i, "Encomendas · Sobremesas")).join("");
-    SOBREMESAS.forEach((i) => register(i, "Encomendas · Sobremesas", "encomendas"));
+    const sobremesasComFoto = SOBREMESAS.filter((i) => i.imagem);
+    const sobremesas = sobremesasComFoto.map((i) => productCard(i, "Encomendas · Sobremesas")).join("");
+    sobremesasComFoto.forEach((i) => register(i, "Encomendas · Sobremesas", "encomendas"));
 
     const presentes = PRESENTEAR.map((i) => compactItem(i, "Encomendas · Para presentear", { cart: true })).join("");
     PRESENTEAR.forEach((i) => register(i, "Encomendas · Para presentear", "encomendas"));
@@ -489,8 +491,8 @@
         <div class="calc__block" style="margin-top:20px"><p class="calc__label">${esc(TRUFAS.faixa)}</p><div class="mitems">${trufas}</div></div>
       </section>
 
-      ${blockHtml("enc-lembrancinhas", "Lembrancinhas", "Mini Naked, cupcakes, alfajor e pirulitos para festas e lembranças.", `<div class="pgrid">${lembrancas}</div>`)}
-      ${blockHtml("enc-sobremesas", "Sobremesas", "", `<div class="pgrid">${sobremesas}</div>`)}
+      ${lembrancas ? blockHtml("enc-lembrancinhas", "Lembrancinhas", "Mini Naked, cupcakes, alfajor e pirulitos para festas e lembranças.", `<div class="pgrid">${lembrancas}</div>`) : ""}
+      ${sobremesas ? blockHtml("enc-sobremesas", "Sobremesas", "", `<div class="pgrid">${sobremesas}</div>`) : ""}
       ${blockHtml("enc-presentear", "Para presentear", "Escolha os itens e as embalagens. Montamos o presente para você.", `<div class="mitems">${presentes}</div><div class="block__head" style="margin-top:24px"><h3 class="h3" style="font-size:1.1rem">Embalagens</h3></div><div class="mitems">${embalagens}</div>`)}
       ${blockHtml("enc-kits", "Kits de presente", "Prontos para presentear, com embalagem caprichada.", `<div class="pgrid" style="grid-template-columns:repeat(auto-fit,minmax(280px,1fr))">${kits}</div>`)}
     `;
@@ -926,11 +928,15 @@
   function renderEscolas() {
     const p = escolaProduto();
     const cards = ESCOLAS.produtos
+      .filter((prod) => Array.isArray(prod.imagens) && prod.imagens.length > 0)
       .map((prod) => {
         const menor = Math.min(...Object.values(prod.precos));
+        const fotos = prod.imagens.slice(0, 2).map((src, index) =>
+          `<img src="${esc(src)}" alt="${esc(prod.nome)} — foto ${index + 1}" loading="lazy">`
+        ).join("");
         return `
         <article class="pcard">
-          <div class="pcard__media" aria-hidden="true"><svg class="pcard__seal"><use href="#i-cake"></use></svg></div>
+          <div class="pcard__media pcard__media--duo">${fotos}</div>
           <div class="pcard__body">
             <div class="pcard__tags"><span class="tag tag--soft">Mínimo 10 unidades</span></div>
             <h3 class="pcard__name">${esc(prod.nome)}</h3>
@@ -1109,12 +1115,15 @@
 
   /* ------------------------------ NATAL ------------------------------ */
   function renderNatal() {
-    const chips = [...NATAL.secoes.map((s) => ({ id: `nat-${s.id}`, titulo: s.titulo }))];
+    const secoesComFoto = NATAL.secoes
+      .map((s) => Object.assign({}, s, { itens: s.itens.filter((i) => i.imagem) }))
+      .filter((s) => s.itens.length > 0);
+    const chips = [...secoesComFoto.map((s) => ({ id: `nat-${s.id}`, titulo: s.titulo }))];
     $("#natal-chips").innerHTML = chips
       .map((c, i) => `<button class="chip ${i === 0 ? "is-active" : ""}" type="button" data-jump="${c.id}">${esc(c.titulo)}</button>`)
       .join("");
 
-    const blocos = NATAL.secoes.map((s) => {
+    const blocos = secoesComFoto.map((s) => {
       const secao = `Natal 2026 · ${s.titulo}`;
       let conteudo;
 
