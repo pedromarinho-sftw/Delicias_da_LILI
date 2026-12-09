@@ -530,7 +530,9 @@ const NATAL = {
     {
       id: "nakedtone",
       titulo: "Nakedtone",
-      itens: [it("nat-nakedtone", "Nakedtone Mesclado", 130, "Aproximadamente 1,1 kg.", { imagem: "assets/img/Nakedtone Mesclado.jpeg" })],
+      itens: [
+        it("nat-nakedtone", "Nakedtone Mesclado", 130, "Aproximadamente 1,1 kg.", { imagem: "assets/img/Nakedtone Mesclado.jpeg" }),
+      ],
     },
     {
       id: "guirlandas",
@@ -567,78 +569,20 @@ const NATAL = {
       itens: [
         vs("nat-trav-mesclada", "Travessa Mesclada", "", [["P · ~550 g", 78], ["G · ~1,5 kg", 195]], { imagem: "assets/img/Travessa Mesclada.jpeg" }),
         vs("nat-trav-red", "Travessa Red Velvet", "", [["P · ~550 g", 78], ["G · ~1,5 kg", 195]], { imagem: "assets/img/travessa red veltet.jpeg" }),
-        vs("nat-trav-limao", "Travessa Limão com frutas vermelhas", "", [["P · ~550 g", 78], ["G · ~1,5 kg", 195]]),
-        vs("nat-trav-ninho", "Travessa Ninho com morango", "", [["P · ~550 g", 78], ["G · ~1,5 kg", 195]]),
         vs("nat-trav-doce-leite", "Travessa Doce de leite com nozes", "", [["P · ~450 g", 68], ["G · ~1 kg", 170], ["Caixa de acrílico · ~1,2 kg", 205]], { imagem: "assets/img/Travessa Doce de leite com nozes.jpeg" }),
-        it("nat-trav-acrilico", "Travessa em caixa de acrílico", 165, "Embalagem especial · aproximadamente 1,2 kg."),
       ],
     },
     {
       id: "pudim-natal",
       titulo: "Pudim",
-      itens: [it("nat-pudim", "Pudim", 85, "Aproximadamente 1 kg.", { imagem: "assets/img/Pudim.jpeg" })],
-    },
-    {
-      id: "caseirinhos",
-      titulo: "Bolo natalino e rabanada",
       itens: [
-        it("nat-bolo-redondo", "Bolo natalino redondo", 30, "Aproximadamente 350 g."),
-        it("nat-caseirinho", "Bolo natalino caseirinho", 42, "Aproximadamente 400 g."),
-        it("nat-rabanada", "Rabanada assada", 65, "Aproximadamente 600 g."),
-      ],
-    },
-    {
-      id: "presentear-natal",
-      titulo: "Para presentear",
-      itens: [
-        vs("nat-brig-natal", "Brigadeiros natalinos", "", [["2 un", 15.5], ["4 un", 28.5], ["5 un", 42], ["10 un", 77]]),
-        vs("nat-bombons", "Bombons de chocolate", "Ao leite com nozes ou amargo com passas.", [["5 un", 48], ["10 un", 83]]),
-        vs("nat-brig-trufa", "Brigadeiros ou trufas", "", [["5 un", 40], ["10 un", 75]]),
-        it("nat-barra", "Barra de chocolate recheada", 46, "Aproximadamente 180 g · ninho com Nutella ou caramelo salgado."),
-        it("nat-tabua", "Tábua de doces em formato de árvore de Natal", 125, "Pipoca de cookies, biscoito amanteigado, trufas e estrelinhas de chocolate · aproximadamente 400 g."),
-        it("nat-brownies", "Caixa de brownies", 80, "375 g · mosaico de 15 brownies com doce de leite, brigadeiro ao leite e brigadeiro branco."),
-        it("nat-barra-frases", "Barra de chocolate com frases", 35),
-        it("nat-pipoca-pote", "Potinho de pipoca de cookies", 30, "75 g."),
-        vs("nat-amanteigado", "Biscoito amanteigado", "", [["Saquinho 150 g", 17], ["Bomboniere de vidro 150 g", 45]]),
-        it("nat-brownie", "Brownie com recheio", 13.5, "Doce de leite ou brigadeiro de ninho."),
-        it("nat-kit-coracoes", "Kit com 3 corações quentinhos no potinho", 65),
-        it("nat-kit-flores", "Kit com 3 flores de cappuccino no potinho", 70),
-        it("nat-caneca", "Caneca natalina com doce", 59, "Um coração quentinho ou flor de cappuccino e um saquinho de pipoca de cookie."),
-        it("nat-flor-saquinho", "Flor de cappuccino ou coração quentinho no saquinho", 13.5),
-        it("nat-pirulito", "Pirulito Noel ou boneco de neve", 8.5),
-        it("nat-bota", "Bota natalina de chocolate maciço ao leite", 32),
-        it("nat-estrelinhas", "Estrelinhas de chocolate na bola de acrílico", 27),
-        vs("nat-pao-mel", "Pão de mel", "", [["Unidade", 11.5], ["Caixa com 4 un", 52]]),
-        vs("nat-alfajor", "Alfajor", "", [["Unidade", 10], ["Na seda", 13]]),
-      ],
-    },
-    {
-      id: "kits-natal",
-      titulo: "Kits de Natal",
-      nota: "Personalize com foto polaroid por + R$ 7,00.",
-      itens: [
-        it("nat-kit-paz", "Kit Paz", 110, "Bolo natalino redondo, biscoito amanteigado 150 g, caneca e flor de cappuccino. Caixa, seda e fita.", { imagem: "" }),
-        it("nat-kit-luz", "Kit Luz", 240, "Cesta aramada, caneca, flor de cappuccino, coração quentinho, pipoca de cookies 100 g, pão de mel, pão salgado grande, barra de chocolate e caseirinho marmorizado ou de chocolate."),
-        it("nat-kit-feliz", "Kit Feliz Natal", 140, "Pão salgado grande, chocotone P 200 g, biscoito amanteigado 150 g, flor de cappuccino e pão de mel. Caixa, seda e fita."),
-      ],
-    },
-    {
-      id: "zero-natal",
-      titulo: "Linha Zero Açúcar",
-      nota: "Itens marcados como zero glúten também atendem essa restrição.",
-      itens: [
-        it("nat-zero-choco-mesclado", "Chocotone mesclado zero açúcar", 65, "P · ~200 g", { tags: ["zero açúcar", "zero glúten"] }),
-        it("nat-zero-choco-nozes", "Chocotone de nozes com doce de leite zero açúcar", 65, "P · ~200 g", { tags: ["zero açúcar", "zero glúten"] }),
-        it("nat-zero-brownie", "Brownie de chocolate com ganache zero açúcar", 350, "Aproximadamente 800 g.", { tags: ["zero açúcar", "zero glúten"] }),
-        it("nat-zero-pudim", "Pudim zero açúcar", 145, "Aproximadamente 1 kg.", { tags: ["zero açúcar"] }),
-        vs("nat-zero-trufas", "Trufas zero açúcar", "Ao leite, brancas ou amargas.", [["5 un", 55], ["10 un", 110]], { tags: ["zero açúcar"] }),
-        vs("nat-zero-travessa", "Travessa mesclada com morango zero açúcar", "", [["P · ~600 g", 125], ["G · ~1,3 kg", 235]], { tags: ["zero açúcar"] }),
-        it("nat-kit-prosperidade", "Kit Prosperidade", 180, "Chocotone zero mesclado P, caneca natalina, caixa com 5 trufas e mini pudim zero. Caixa, seda e fita. Foto polaroid + R$ 7,00.", { tags: ["zero açúcar"] }),
+        it("nat-pudim", "Pudim", 85, "Aproximadamente 1 kg.", { imagem: "assets/img/Pudim.jpeg" }),
       ],
     },
   ],
 };
 
+/* ======================= NATAL CORPORATIVO 2026 ======================= */
 /* ======================= NATAL CORPORATIVO 2026 ======================= */
 const CORPORATIVO = {
   abertura:
