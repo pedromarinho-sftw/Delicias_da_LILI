@@ -578,6 +578,12 @@ body.modal-open { overflow: hidden; }
   overflow: hidden;
 }
 .pcard__media img { width: 100%; height: 100%; object-fit: cover; }
+.pcard__media--duo {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 3px;
+}
+.pcard__media--duo img { min-width: 0; }
 .pcard__seal { width: 62px; height: 62px; fill: none; stroke: rgba(108, 69, 44, 0.35); stroke-width: 1.3; opacity: 0.9; }
 .pcard__body { display: flex; flex-direction: column; gap: 8px; padding: var(--sp-4); flex: 1; }
 .pcard__tags { display: flex; flex-wrap: wrap; gap: 6px; }
