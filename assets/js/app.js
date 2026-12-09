@@ -45,12 +45,15 @@
   const cart = [];
   let cartSeq = 0;
 
-  function cartAdd({ id, nome, meta, preco, secao, qtd }) {
+  function cartAdd({ id, nome, meta, preco, secao, qtd, obs, silent }) {
     const key = `${id}|${meta || ""}`;
     const qtdAdd = qtd || 1;
+    const precoValido = Number.isFinite(preco) ? preco : null;
     const found = cart.find((c) => c.key === key);
     if (found) {
       found.qtd += qtdAdd;
+      if (found.preco == null && precoValido != null) found.preco = precoValido;
+      if (obs) found.obs = [found.obs, obs].filter(Boolean).join("\n");
     } else {
       cart.push({
         key,
@@ -58,18 +61,22 @@
         id,
         nome,
         meta: meta || "",
-        preco: preco,
+        preco: precoValido,
         secao,
         qtd: qtdAdd,
-        obs: "",
+        obs: obs || "",
       });
     }
     renderCart();
-    toast(`${nome} adicionado ao pedido`);
+    if (!silent) toast(`${nome} adicionado à sacola`);
   }
 
   function cartTotal() {
-    return cart.reduce((s, c) => s + c.preco * c.qtd, 0);
+    return cart.reduce((s, c) => s + (Number.isFinite(c.preco) ? c.preco * c.qtd : 0), 0);
+  }
+
+  function cartHasUnpricedItems() {
+    return cart.some((c) => !Number.isFinite(c.preco));
   }
 
   function cartCount() {
@@ -91,12 +98,14 @@
       linhas.push(`*${secao}*`);
       itens.forEach((c) => {
         const variacao = c.meta ? ` (${c.meta})` : "";
-        linhas.push(`• ${c.qtd}x ${c.nome}${variacao} – ${money(c.preco * c.qtd)}`);
-        if (c.obs) linhas.push(`   Obs: ${c.obs}`);
+        const valor = Number.isFinite(c.preco) ? money(c.preco * c.qtd) : "valor a confirmar";
+        linhas.push(`• ${c.qtd}x ${c.nome}${variacao} – ${valor}`);
+        if (c.obs) linhas.push(`   Obs: ${c.obs.replace(/\n/g, "\n   ")}`);
       });
       linhas.push("");
     });
-    linhas.push(`*Total estimado:* ${money(cartTotal())} (sujeito a confirmação)`);
+    linhas.push(`*${cartHasUnpricedItems() ? "Subtotal dos itens com preço informado" : "Total estimado"}:* ${money(cartTotal())} (sujeito a confirmação)`);
+    if (cartHasUnpricedItems()) linhas.push("Alguns produtos estão sem preço definido e precisam de confirmação.");
 
     const nome = $("#cart-nome").value.trim();
     const data = $("#cart-data").value;
@@ -119,12 +128,14 @@
       b.hidden = n === 0;
     });
     $("[data-cart-total]").textContent = money(total);
+    const totalLabel = $("[data-cart-total-label]");
+    if (totalLabel) totalLabel.textContent = cartHasUnpricedItems() ? "Subtotal com preços definidos" : "Total estimado";
     const send = $("[data-cart-send]");
     send.disabled = cart.length === 0;
 
     const box = $("#cart-itens");
     if (!cart.length) {
-      box.innerHTML = `<div class="cart-empty">${icon("bag")}<p>Seu pedido está vazio.</p><p>Escolha itens no cardápio e toque em “Meu pedido”.</p></div>`;
+      box.innerHTML = `<div class="cart-empty">${icon("bag")}<p>Sua sacola está vazia.</p><p>Escolha os produtos no cardápio e toque em “Adicionar à sacola”.</p></div>`;
       return;
     }
 
@@ -137,7 +148,7 @@
             <p class="citem__name">${esc(c.nome)}</p>
             <p class="citem__meta">${esc(c.secao)}${c.meta ? " · " + esc(c.meta) : ""}</p>
           </div>
-          <span class="citem__price">${money(c.preco * c.qtd)}</span>
+          <span class="citem__price">${Number.isFinite(c.preco) ? money(c.preco * c.qtd) : "A confirmar"}</span>
         </div>
         <div class="citem__tools">
           <div class="qty" role="group" aria-label="Quantidade de ${esc(c.nome)}">
@@ -244,12 +255,7 @@
          </select>`
       : "";
 
-    const botoes = item.consultar
-      ? `<button class="btn btn--ghost btn--sm" type="button" data-consultar="${item.id}">Consultar</button>`
-      : o.cart === false
-      ? `<button class="btn btn--primary btn--sm" type="button" data-pedir="${item.id}">Pedir</button>`
-      : `<button class="btn btn--primary btn--sm" type="button" data-add="${item.id}">${icon("plus")} Meu pedido</button>
-         <button class="btn btn--ghost btn--sm" type="button" data-pedir="${item.id}">Pedir</button>`;
+    const botoes = `<button class="btn btn--primary btn--sm" type="button" data-add="${item.id}">${icon("plus")} Adicionar à sacola</button>`;
 
     return `
       <article class="pcard" data-item="${item.id}" data-secao="${esc(secao)}">
@@ -282,12 +288,7 @@
         </select>`
       : "";
 
-    const acoes = item.consultar
-      ? `<button class="btn btn--ghost btn--xs" type="button" data-consultar="${item.id}">Consultar</button>`
-      : o.cart === false
-      ? `<button class="btn btn--ghost btn--xs" type="button" data-pedir="${item.id}">Pedir</button>`
-      : `<button class="btn btn--ghost btn--xs" type="button" data-add="${item.id}">${icon("plus")} Pedido</button>
-         <button class="btn btn--ghost btn--xs" type="button" data-pedir="${item.id}">Pedir</button>`;
+    const acoes = `<button class="btn btn--ghost btn--xs" type="button" data-add="${item.id}">${icon("plus")} Adicionar</button>`;
 
     return `
       <article class="mitem" data-item="${item.id}" data-secao="${esc(secao)}" data-prefixo="${esc(prefixo)}">
@@ -506,8 +507,7 @@
         <div class="kit__top"><h3 class="kit__name">${esc(k.nome)}</h3><span class="kit__price">${money(k.preco)}</span></div>
         <p class="kit__desc">${esc(k.itens)}</p>
         <div class="kit__actions">
-          <button class="btn btn--primary btn--sm" type="button" data-add-kit="${k.id}">${icon("plus")} Meu pedido</button>
-          <button class="btn btn--ghost btn--sm" type="button" data-pedir-kit="${k.id}">Pedir no WhatsApp</button>
+          <button class="btn btn--primary btn--sm" type="button" data-add-kit="${k.id}">${icon("plus")} Adicionar à sacola</button>
         </div>
       </article>`
     ).join("");
@@ -694,8 +694,7 @@
           <div class="summary__total"><span>Total estimado</span><strong id="bolo-total">${money(0)}</strong></div>
           <p class="summary__hint">Valor estimado, sujeito a confirmação no WhatsApp.</p>
           <div class="summary__actions">
-            <button class="btn btn--primary btn--block" type="button" data-bolo-wa>${icon("whatsapp")} ${esc(b.botao)}</button>
-            ${b.id === "C" ? "" : `<button class="btn btn--ghost btn--block btn--sm" type="button" data-bolo-add>${icon("plus")} Adicionar ao pedido</button>`}
+            <button class="btn btn--primary btn--block" type="button" data-bolo-add>${icon("plus")} Adicionar bolo à sacola</button>
           </div>
         </aside>
       </div>
@@ -934,8 +933,8 @@
     const totalEl = $("#bolo-total");
     if (totalEl) totalEl.textContent = money(total);
 
-    const waBtn = $("#builder [data-bolo-wa]");
-    if (waBtn) waBtn.innerHTML = `${icon("whatsapp")} ${esc(b.botao)}`;
+    const addBtn = $("#builder [data-bolo-add]");
+    if (addBtn) addBtn.innerHTML = `${icon("plus")} Adicionar bolo à sacola`;
   }
 
   /* ------------------------------ ESCOLAS ------------------------------ */
@@ -998,8 +997,7 @@
             <div class="summary__total"><span>Total estimado</span><strong id="esc-total">${money(0)}</strong></div>
             <p class="summary__hint">Sujeito a confirmação. Mínimo de ${ESCOLAS.minimo} unidades.</p>
             <div class="summary__actions">
-              <button class="btn btn--primary btn--block" type="button" data-esc-wa>${icon("whatsapp")} Enviar pelo WhatsApp</button>
-              <button class="btn btn--ghost btn--block btn--sm" type="button" data-esc-add>${icon("plus")} Adicionar ao pedido</button>
+              <button class="btn btn--primary btn--block" type="button" data-esc-add>${icon("plus")} Adicionar à sacola</button>
             </div>
           </aside>
         </div>
@@ -1311,7 +1309,7 @@
             <div class="summary__total"><span>Total estimado</span><strong id="corp-total">${money(0)}</strong></div>
             <p class="summary__hint">Sujeito a confirmação. Valores por unidade conforme a faixa de cada produto.</p>
             <div class="summary__actions">
-              <button class="btn btn--primary btn--block" type="button" data-corp-wa>${icon("whatsapp")} Pedir orçamento para minha empresa</button>
+              <button class="btn btn--primary btn--block" type="button" data-corp-add>${icon("plus")} Adicionar orçamento à sacola</button>
             </div>
           </aside>
         </div>
@@ -1540,46 +1538,29 @@
         return;
       }
 
-      /* Carrinho: adicionar / pedir / consultar */
-      const add = t.closest("[data-add]");
+      /* Produtos: adicionar à sacola. Nenhum botão de produto abre o WhatsApp diretamente. */
+      const add = t.closest("[data-add], [data-pedir], [data-consultar]");
       if (add) {
-        const entry = ITEMS.get(add.dataset.add);
+        const id = add.dataset.add || add.dataset.pedir || add.dataset.consultar;
+        const entry = ITEMS.get(id);
         if (!entry) return;
         const { item, secao } = entry;
         const card = add.closest("[data-item]");
         const sel = card ? card.querySelector("select[data-var]") : null;
         const variacao = sel && item.variacoes ? item.variacoes[Number(sel.value)] : null;
+        const preco = itemPrice(item, variacao);
+        const meta = [
+          variacao ? variacao.label : item.variacao || "",
+          item.consultar ? "Disponibilidade/valor a confirmar" : "",
+        ].filter(Boolean).join(" · ");
         cartAdd({
           id: item.id,
           nome: item.nome,
-          meta: variacao ? variacao.label : item.variacao || "",
-          preco: itemPrice(item, variacao),
+          meta,
+          preco,
           secao,
+          obs: item.consultar ? "Confirmar disponibilidade e valor final pelo WhatsApp." : "",
         });
-        return;
-      }
-
-      const pedir = t.closest("[data-pedir]");
-      if (pedir) {
-        const entry = ITEMS.get(pedir.dataset.pedir);
-        if (!entry) return;
-        const { item, tab } = entry;
-        const card = pedir.closest("[data-item]");
-        const sel = card ? card.querySelector("select[data-var]") : null;
-        const variacao = sel && item.variacoes ? item.variacoes[Number(sel.value)] : null;
-        openWA(tab === "cafeteria" ? messageCafeteria(item, variacao) : messagePedir(item, variacao));
-        return;
-      }
-
-      const consultar = t.closest("[data-consultar]");
-      if (consultar) {
-        const entry = ITEMS.get(consultar.dataset.consultar);
-        if (!entry) return;
-        const { item } = entry;
-        const card = consultar.closest("[data-item]");
-        const sel = card ? card.querySelector("select[data-var]") : null;
-        const variacao = sel && item.variacoes ? item.variacoes[Number(sel.value)] : null;
-        openWA(messageConsultar(item, variacao));
         return;
       }
 
@@ -1588,11 +1569,7 @@
         const id = addKit.dataset.addKit || addKit.dataset.pedirKit;
         const entry = ITEMS.get(id);
         if (!entry) return;
-        if (addKit.dataset.pedirKit) {
-          openWA(messagePedir(entry.item, null));
-        } else {
-          cartAdd({ id: entry.item.id, nome: entry.item.nome, meta: "", preco: entry.item.preco, secao: entry.secao });
-        }
+        cartAdd({ id: entry.item.id, nome: entry.item.nome, meta: "", preco: entry.item.preco, secao: entry.secao });
         return;
       }
 
@@ -1663,37 +1640,42 @@
         syncBuilder();
         return;
       }
-      if (t.closest("[data-bolo-wa]")) {
-        const s = boloState();
-        if (!tamanhoAtual()) return toast("Escolha o tamanho do bolo.");
-        if (!s.massa) return toast("Escolha a massa do bolo.");
-        if (s.recheios.length !== 2) return toast("Escolha 2 recheios.");
-        if (!s.cobertura) return toast("Escolha a cobertura.");
-        openWA(resumoBoloTexto());
-        return;
-      }
       if (t.closest("[data-bolo-add]")) {
         const s = boloState();
         const b = bolo();
         if (!tamanhoAtual()) return toast("Escolha o tamanho do bolo.");
+        if (!s.massa) return toast("Escolha a massa do bolo.");
         if (s.recheios.length !== 2) return toast("Escolha 2 recheios.");
+        if (!s.cobertura) return toast("Escolha a cobertura.");
+
         const { total } = precoBolo();
         const t2 = tamanhoAtual();
         const meta = [
           `${t2.label} (${t2.detalhe})`,
-          s.massa ? `massa ${s.massa}` : "",
-          s.recheios.join(" + "),
-          s.cobertura,
-          s.data ? formatDate(s.data) : "",
-        ]
-          .filter(Boolean)
-          .join(" · ");
+          `massa ${s.massa}`,
+          `recheios ${s.recheios.join(" + ")}`,
+          `cobertura ${s.cobertura}`,
+        ].join(" · ");
+        const observacoes = [];
+        if (s.adicionais.length) {
+          const nomes = b.adicionais.filter((a) => s.adicionais.includes(a.id)).map((a) => a.nome);
+          if (nomes.length) observacoes.push(`Decoração/extras: ${nomes.join(", ")}`);
+        }
+        if (s.frase) observacoes.push("Frase ou desenho personalizado.");
+        if (s.papelaria) observacoes.push("Adicionar papelaria.");
+        if (b.convidados && s.convidados) observacoes.push(`Convidados: ${s.convidados}`);
+        if (s.data) observacoes.push(`Data desejada: ${formatDate(s.data)}`);
+        observacoes.push(`Retirada/entrega: ${s.entrega}${s.entrega === "Entrega" && s.endereco ? " – " + s.endereco : ""}`);
+        if (s.nome) observacoes.push(`Nome: ${s.nome}`);
+        if (s.obs) observacoes.push(`Observações: ${s.obs}`);
+
         cartAdd({
           id: "bolo-" + Date.now(),
           nome: b.titulo,
           meta,
           preco: total,
           secao: "Encomendas · Bolos",
+          obs: observacoes.join("\n"),
         });
         s.tamanho = null;
         s.massa = null;
@@ -1729,22 +1711,22 @@
         syncEscola();
         return;
       }
-      if (t.closest("[data-esc-wa]")) {
-        if (escState.qty < ESCOLAS.minimo) return toast(`O pedido mínimo é de ${ESCOLAS.minimo} unidades.`);
-        if (!escState.recheios.length) return toast("Escolha 1 ou 2 recheios.");
-        openWA(escolaMsg());
-        return;
-      }
       if (t.closest("[data-esc-add]")) {
         if (escState.qty < ESCOLAS.minimo) return toast(`O pedido mínimo é de ${ESCOLAS.minimo} unidades.`);
         if (!escState.recheios.length) return toast("Escolha 1 ou 2 recheios.");
         const p = escolaProduto();
+        const observacoes = [];
+        if (escState.adesivo && escState.texto) observacoes.push(`Texto do adesivo: ${escState.texto}`);
+        if (escState.escola) observacoes.push(`Escola: ${escState.escola}`);
+        if (escState.data) observacoes.push(`Data da festa: ${formatDate(escState.data)}`);
+        if (escState.nome) observacoes.push(`Responsável: ${escState.nome}`);
         cartAdd({
           id: "escola-" + Date.now(),
           nome: p.nome,
-          meta: `${escState.qty} un · ${escState.massa} · ${escState.recheios.join(" + ")}${escState.adesivo ? " · com adesivo" : ""}`,
+          meta: `${escState.qty} un · massa ${escState.massa} · ${p.recheioLabel}: ${escState.recheios.join(" + ")}${escState.adesivo ? " · com adesivo personalizado" : ""}`,
           preco: escolaTotal(),
           secao: "Escolas",
+          obs: observacoes.join("\n"),
         });
         return;
       }
@@ -1758,9 +1740,37 @@
         syncCorp();
         return;
       }
-      if (t.closest("[data-corp-wa]")) {
-        if (!corpRows().length) return toast("Escolha pelo menos um produto.");
-        openWA(corpMsg());
+      if (t.closest("[data-corp-add]")) {
+        const rows = corpRows();
+        if (!rows.length) return toast("Escolha pelo menos um produto.");
+        const detalhes = [];
+        if (corpState.empresa) detalhes.push(`Empresa: ${corpState.empresa}`);
+        if (corpState.responsavel) detalhes.push(`Responsável: ${corpState.responsavel}`);
+        if (corpState.cnpj) detalhes.push(`CNPJ: ${corpState.cnpj}`);
+        if (corpState.data) detalhes.push(`Data de entrega: ${formatDate(corpState.data)}`);
+        if (corpState.endereco) detalhes.push(`Endereço: ${corpState.endereco}`);
+        if (corpState.obs) detalhes.push(`Observações: ${corpState.obs}`);
+        if (corpState.tag) detalhes.push("Incluir tag personalizada da empresa.");
+        const nota = detalhes.join("\n");
+        const stamp = Date.now();
+        rows.forEach((r, index) => {
+          const unit = corpUnit(r.item, r.qtd);
+          const precoUnitario = unit + (corpState.tag ? CORPORATIVO.tag : 0);
+          cartAdd({
+            id: `corp-${r.item.id}-${stamp}`,
+            nome: r.item.nome,
+            meta: `${money(unit)} por unidade${corpState.tag ? " + tag personalizada" : ""}`,
+            preco: precoUnitario,
+            secao: "Natal Corporativo",
+            qtd: r.qtd,
+            obs: index === 0 ? nota : "",
+            silent: true,
+          });
+        });
+        const unidades = rows.reduce((sum, r) => sum + r.qtd, 0);
+        corpState.qty = {};
+        syncCorp();
+        toast(`${unidades} unidade(s) adicionada(s) à sacola`);
         return;
       }
     });
