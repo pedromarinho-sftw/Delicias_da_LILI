@@ -1170,8 +1170,7 @@
               <div class="kit__top"><h3 class="kit__name">${esc(i.nome)}</h3><span class="kit__price">${money(i.preco)}</span></div>
               <p class="kit__desc">${esc(i.descricao)}</p>
               <div class="kit__actions">
-                <button class="btn btn--natal btn--sm" type="button" data-add="${i.id}">${icon("plus")} Meu pedido</button>
-                <button class="btn btn--ghost btn--sm" type="button" data-pedir="${i.id}">Pedir</button>
+                <button class="btn btn--natal btn--sm" type="button" data-add="${i.id}">${icon("plus")} Adicionar à sacola</button>
               </div>
             </article>`;
           })
