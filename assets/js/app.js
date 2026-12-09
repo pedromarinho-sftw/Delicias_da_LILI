@@ -345,20 +345,20 @@
   }
 
   /* ------------------------------ CAFETERIA ------------------------------ */
-  const cafeState = { busca: "", cat: "todos" };
+  const cafeState = { busca: "", secao: "todos", filtro: "todos" };
 
   function renderCafeteria() {
     const aviso = $("[data-cafe-aviso]");
     if (aviso) aviso.innerHTML = `${icon("clock")} ${esc(CAFETERIA.aviso)}`;
 
     $("#cafe-chips").innerHTML = [
-      `<button class="chip is-active" type="button" data-jump="todos">Todos</button>`,
-      ...CAFETERIA.secoes.map((s) => `<button class="chip" type="button" data-jump="${s.id}">${esc(s.titulo)}</button>`),
+      `<button class="chip ${cafeState.secao === "todos" ? "is-active" : ""}" type="button" data-cafe-secao="todos">Todos</button>`,
+      ...CAFETERIA.secoes.map((s) => `<button class="chip ${cafeState.secao === s.id ? "is-active" : ""}" type="button" data-cafe-secao="${s.id}">${esc(s.titulo)}</button>`),
     ].join("");
 
     $("#cafe-filtros").innerHTML = [
-      `<button class="chip is-active" type="button" data-filtro="todos">Tudo</button>`,
-      `<button class="chip" type="button" data-filtro="zero">Zero açúcar</button>`,
+      `<button class="chip ${cafeState.filtro === "todos" ? "is-active" : ""}" type="button" data-filtro="todos">Tudo</button>`,
+      `<button class="chip ${cafeState.filtro === "zero" ? "is-active" : ""}" type="button" data-filtro="zero">Zero açúcar</button>`,
     ].join("");
 
     CAFETERIA.secoes.forEach((s) => s.itens.forEach((i) => register(i, "Cafeteria", "cafeteria")));
@@ -367,10 +367,12 @@
 
   function drawCafeteria() {
     const busca = cafeState.busca.toLowerCase().trim();
-    const soZero = cafeState.cat === "zero";
+    const soZero = cafeState.filtro === "zero";
     const partes = [];
 
     CAFETERIA.secoes.forEach((s) => {
+      if (cafeState.secao !== "todos" && cafeState.secao !== s.id) return;
+
       const itens = s.itens.filter((i) => {
         if (soZero && !(i.tags || []).some((t) => /zero/.test(t))) return false;
         if (!busca) return true;
@@ -1491,6 +1493,16 @@
         return;
       }
 
+      const cafeSecao = t.closest("[data-cafe-secao]");
+      if (cafeSecao) {
+        cafeState.secao = cafeSecao.dataset.cafeSecao;
+        $("#cafe-chips").querySelectorAll(".chip").forEach((c) =>
+          c.classList.toggle("is-active", c === cafeSecao)
+        );
+        drawCafeteria();
+        return;
+      }
+
       const jump = t.closest("[data-jump]");
       if (jump) {
         const id = jump.dataset.jump;
@@ -1506,8 +1518,10 @@
 
       const filtro = t.closest("[data-filtro]");
       if (filtro) {
-        cafeState.cat = filtro.dataset.filtro;
-        filtro.parentElement.querySelectorAll(".chip").forEach((c) => c.classList.toggle("is-active", c === filtro));
+        cafeState.filtro = filtro.dataset.filtro;
+        $("#cafe-filtros").querySelectorAll(".chip").forEach((c) =>
+          c.classList.toggle("is-active", c === filtro)
+        );
         drawCafeteria();
         return;
       }
