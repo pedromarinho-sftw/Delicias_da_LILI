@@ -351,15 +351,49 @@
     const aviso = $("[data-cafe-aviso]");
     if (aviso) aviso.innerHTML = `${icon("clock")} ${esc(CAFETERIA.aviso)}`;
 
-    $("#cafe-chips").innerHTML = [
-      `<button class="chip ${cafeState.secao === "todos" ? "is-active" : ""}" type="button" data-cafe-secao="todos">Todos</button>`,
-      ...CAFETERIA.secoes.map((s) => `<button class="chip ${cafeState.secao === s.id ? "is-active" : ""}" type="button" data-cafe-secao="${s.id}">${esc(s.titulo)}</button>`),
+    const cafeChips = $("#cafe-chips");
+    cafeChips.innerHTML = [
+      `<button class="chip ${cafeState.secao === "todos" ? "is-active" : ""}" type="button" data-cafe-secao="todos" aria-pressed="${cafeState.secao === "todos"}">Todos</button>`,
+      ...CAFETERIA.secoes.map((s) => `<button class="chip ${cafeState.secao === s.id ? "is-active" : ""}" type="button" data-cafe-secao="${s.id}" aria-pressed="${cafeState.secao === s.id}">${esc(s.titulo)}</button>`),
     ].join("");
 
-    $("#cafe-filtros").innerHTML = [
-      `<button class="chip ${cafeState.filtro === "todos" ? "is-active" : ""}" type="button" data-filtro="todos">Tudo</button>`,
-      `<button class="chip ${cafeState.filtro === "zero" ? "is-active" : ""}" type="button" data-filtro="zero">Zero açúcar</button>`,
+    const cafeFiltros = $("#cafe-filtros");
+    cafeFiltros.innerHTML = [
+      `<button class="chip ${cafeState.filtro === "todos" ? "is-active" : ""}" type="button" data-filtro="todos" aria-pressed="${cafeState.filtro === "todos"}">Tudo</button>`,
+      `<button class="chip ${cafeState.filtro === "zero" ? "is-active" : ""}" type="button" data-filtro="zero" aria-pressed="${cafeState.filtro === "zero"}">Zero açúcar</button>`,
     ].join("");
+
+    // Os cliques são vinculados diretamente aos botões para garantir
+    // que cada categoria realmente filtre a lista, sem depender do handler global.
+    cafeChips.querySelectorAll("[data-cafe-secao]").forEach((button) => {
+      button.addEventListener("click", () => {
+        cafeState.secao = button.dataset.cafeSecao;
+        cafeState.filtro = "todos";
+        cafeChips.querySelectorAll("[data-cafe-secao]").forEach((chip) => {
+          const active = chip === button;
+          chip.classList.toggle("is-active", active);
+          chip.setAttribute("aria-pressed", String(active));
+        });
+        cafeFiltros.querySelectorAll("[data-filtro]").forEach((chip) => {
+          const active = chip.dataset.filtro === "todos";
+          chip.classList.toggle("is-active", active);
+          chip.setAttribute("aria-pressed", String(active));
+        });
+        drawCafeteria();
+      });
+    });
+
+    cafeFiltros.querySelectorAll("[data-filtro]").forEach((button) => {
+      button.addEventListener("click", () => {
+        cafeState.filtro = button.dataset.filtro;
+        cafeFiltros.querySelectorAll("[data-filtro]").forEach((chip) => {
+          const active = chip === button;
+          chip.classList.toggle("is-active", active);
+          chip.setAttribute("aria-pressed", String(active));
+        });
+        drawCafeteria();
+      });
+    });
 
     CAFETERIA.secoes.forEach((s) => s.itens.forEach((i) => register(i, "Cafeteria", "cafeteria")));
     drawCafeteria();
@@ -934,7 +968,7 @@
       .map((prod) => {
         const menor = Math.min(...Object.values(prod.precos));
         const fotos = prod.imagens.slice(0, 2).map((src, index) =>
-          `<img src="${esc(src)}" alt="${esc(prod.nome)} — foto ${index + 1}" loading="lazy">`
+          `<img src="${esc(encodeURI(src))}" alt="${esc(prod.nome)} — foto ${index + 1}" loading="lazy">`
         ).join("");
         return `
         <article class="pcard">
@@ -1493,16 +1527,6 @@
         return;
       }
 
-      const cafeSecao = t.closest("[data-cafe-secao]");
-      if (cafeSecao) {
-        cafeState.secao = cafeSecao.dataset.cafeSecao;
-        $("#cafe-chips").querySelectorAll(".chip").forEach((c) =>
-          c.classList.toggle("is-active", c === cafeSecao)
-        );
-        drawCafeteria();
-        return;
-      }
-
       const jump = t.closest("[data-jump]");
       if (jump) {
         const id = jump.dataset.jump;
@@ -1513,16 +1537,6 @@
           if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
         }
         jump.parentElement.querySelectorAll(".chip").forEach((c) => c.classList.toggle("is-active", c === jump));
-        return;
-      }
-
-      const filtro = t.closest("[data-filtro]");
-      if (filtro) {
-        cafeState.filtro = filtro.dataset.filtro;
-        $("#cafe-filtros").querySelectorAll(".chip").forEach((c) =>
-          c.classList.toggle("is-active", c === filtro)
-        );
-        drawCafeteria();
         return;
       }
 
