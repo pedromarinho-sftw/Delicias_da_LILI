@@ -583,7 +583,6 @@ const NATAL = {
 };
 
 /* ======================= NATAL CORPORATIVO 2026 ======================= */
-/* ======================= NATAL CORPORATIVO 2026 ======================= */
 const CORPORATIVO = {
   abertura:
     "O Natal é tempo de celebrar conquistas, fortalecer laços e demonstrar gratidão. Transforme seus presentes corporativos em experiências especiais, encantando colaboradores, clientes e parceiros com produtos artesanais.",
