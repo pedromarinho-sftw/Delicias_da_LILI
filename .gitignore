@@ -1,6 +1,22 @@
+# Arquivos de ambiente e configuração local
 .env
 .env.*
 !.env.example
+*.env
+
+# Chaves privadas, certificados e credenciais locais
+*.pem
+*.key
+*.p12
+*.pfx
+*.keystore
+id_rsa*
+id_ed25519*
+id_ecdsa*
+credentials*.json
+service-account*.json
+
+# Dependencias e arquivos gerados
 node_modules/
 dist/
 build/
