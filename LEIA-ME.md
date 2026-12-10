@@ -26,3 +26,12 @@ Preços são números com ponto decimal: `8.9` vira R$ 8,90. Item sem preço fix
 - O carrinho fica na memória da página: some ao recarregar, como pedido no projeto.
 - Todo valor é apresentado como estimado, sujeito a confirmação no WhatsApp.
 - As fotos de produto são placeholders de propósito. Use apenas fotos reais da loja.
+
+## Segurança e privacidade
+
+- Este projeto é um site estático: não possui servidor próprio, banco de dados, autenticação, sistema de pagamento ou API privada.
+- Tudo que está em HTML, CSS e JavaScript — inclusive `assets/js/data.js` — é público para quem abre o site. Não coloque senhas, tokens, chaves privadas ou credenciais nesses arquivos.
+- O carrinho existe apenas na memória da página e é perdido ao recarregar ou fechar a aba. Ao finalizar, o conteúdo do pedido é incluído em uma mensagem enviada ao WhatsApp da loja.
+- `index.html` declara uma CSP: scripts são permitidos apenas da própria origem; estilos locais/inline e Google Fonts são permitidos; imagens são locais ou `data:`; o mapa permite conteúdo de `https://www.google.com`. Ao adicionar novos serviços externos, revise a política antes de liberar novas origens.
+- A CSP em `meta` é uma proteção adicional e não substitui cabeçalhos HTTP de segurança. Quando a hospedagem/CDN permitir, configure também cabeçalhos como HSTS, `X-Content-Type-Options` e `frame-ancestors` via CSP no cabeçalho de resposta.
+- Mantenha o repositório sem arquivos `.env`, certificados, chaves ou dumps de dados. O `.gitignore` impede novos commits desses arquivos, mas não remove segredos que já tenham sido publicados no histórico; em caso de exposição, revogue/rotacione a credencial imediatamente.
