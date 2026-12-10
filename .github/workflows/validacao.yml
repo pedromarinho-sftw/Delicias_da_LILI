@@ -36,6 +36,23 @@ jobs:
           test -f assets/js/data.js
           echo "Estrutura essencial do site encontrada."
 
+      - name: Bloquear arquivos locais de credenciais
+        shell: bash
+        run: |
+          matches="$(find . -path './.git' -prune -o -type f \\
+            \\( -name '.env' -o -name '.env.*' -o -name '*.env' \\
+            -o -name '*.pem' -o -name '*.key' -o -name '*.p12' \\
+            -o -name '*.pfx' -o -name '*.keystore' \\
+            -o -name 'id_rsa*' -o -name 'id_ed25519*' -o -name 'id_ecdsa*' \\
+            -o -name 'credentials*.json' -o -name 'service-account*.json' \\
+            \\) ! -name '.env.example' -print)"
+          if [[ -n "$matches" ]]; then
+            echo "::error::Arquivos com aparência de credenciais encontrados no repositório."
+            printf '%s\\n' "$matches"
+            exit 1
+          fi
+          echo "Nenhum arquivo local de credenciais encontrado."
+
       - name: Verificar sintaxe JavaScript
         run: |
           node --version
