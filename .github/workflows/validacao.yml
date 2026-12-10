@@ -1,0 +1,44 @@
+name: Validacao do site
+
+on:
+  pull_request:
+    branches:
+      - main
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: validacao-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validar:
+    name: Validar arquivos do site
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Baixar codigo do repositorio
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+
+      - name: Verificar arquivos essenciais
+        run: |
+          test -f index.html
+          test -f assets/css/styles.css
+          test -f assets/js/app.js
+          test -f assets/js/data.js
+          echo "Estrutura essencial do site encontrada."
+
+      - name: Verificar sintaxe JavaScript
+        run: |
+          node --version
+          node --check assets/js/app.js
+          node --check assets/js/data.js
+          echo "Sintaxe JavaScript valida."
